@@ -1,6 +1,6 @@
-use crate::bookmark::{Bookmark, Browser};
+use crate::bookmark::Browser;
 use crate::browser::chromium::parse_chromium_bookmarks;
-use crate::browser::BookmarkReader;
+use crate::browser::{BookmarkReader, ReadResult};
 use std::path::PathBuf;
 
 pub struct ChromeReader {
@@ -17,13 +17,15 @@ impl ChromeReader {
 }
 
 impl BookmarkReader for ChromeReader {
-    fn read_bookmarks(&self) -> Vec<Bookmark> {
+    fn read_bookmarks(&self) -> ReadResult {
         let mut all = Vec::new();
         for (path, profile) in &self.bookmark_paths {
-            let bookmarks = parse_chromium_bookmarks(path, Browser::Chrome, profile.clone());
-            all.extend(bookmarks);
+            all.extend(parse_chromium_bookmarks(path, Browser::Chrome, profile.clone()));
         }
-        all
+        ReadResult {
+            bookmarks: all,
+            warnings: Vec::new(),
+        }
     }
 }
 

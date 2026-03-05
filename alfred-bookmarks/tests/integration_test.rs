@@ -63,7 +63,11 @@ fn test_search_command_output_is_valid_json() {
         .expect("Output should be valid JSON");
 
     let items = parsed["items"].as_array().unwrap();
-    assert!(items.is_empty(), "Nonsense query should return no results");
+    // Only warning items (arg starts with "grant|") may remain; no actual bookmark results
+    assert!(
+        items.iter().all(|i| i["arg"].as_str().unwrap_or("").starts_with("grant|")),
+        "Nonsense query should return no bookmark results"
+    );
 }
 
 #[test]

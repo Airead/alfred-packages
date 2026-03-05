@@ -6,6 +6,18 @@ pub fn open_bookmark(arg: &str) -> Result<(), String> {
         .split_once('|')
         .ok_or_else(|| format!("Invalid argument format: {}", arg))?;
 
+    if browser_id == "grant" {
+        let status = Command::new("open")
+            .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+            .status()
+            .map_err(|e| format!("Failed to open System Settings: {}", e))?;
+        return if status.success() {
+            Ok(())
+        } else {
+            Err(format!("open command exited with: {}", status))
+        };
+    }
+
     let browser = match browser_id {
         "chrome" => Browser::Chrome,
         "safari" => Browser::Safari,

@@ -1,5 +1,5 @@
 use crate::bookmark::{Bookmark, Browser};
-use crate::browser::BookmarkReader;
+use crate::browser::{BookmarkReader, ReadResult};
 use std::path::{Path, PathBuf};
 
 pub struct SafariReader {
@@ -19,33 +19,56 @@ impl SafariReader {
 }
 
 impl BookmarkReader for SafariReader {
-    fn read_bookmarks(&self) -> Vec<Bookmark> {
+    fn read_bookmarks(&self) -> ReadResult {
         parse_safari_bookmarks(&self.bookmark_path)
     }
 }
 
-pub fn parse_safari_bookmarks(path: &Path) -> Vec<Bookmark> {
+pub fn parse_safari_bookmarks(path: &Path) -> ReadResult {
     let value = match plist::Value::from_file(path) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("Warning: cannot read Safari bookmarks at {}: {}", path.display(), e);
-            return Vec::new();
+            let warning = if e.to_string().contains("Operation not permitted")
+                || e.to_string().contains("Permission denied")
+            {
+                "Safari: Full Disk Access required. Run `alfred-bookmarks grant` or press Enter to open Settings".to_string()
+            } else if path.exists() {
+                format!("Cannot read Safari bookmarks: {}", e)
+            } else {
+                return ReadResult {
+                    bookmarks: Vec::new(),
+                    warnings: Vec::new(),
+                };
+            };
+            return ReadResult {
+                bookmarks: Vec::new(),
+                warnings: vec![warning],
+            };
         }
     };
 
     let Some(dict) = value.as_dictionary() else {
-        return Vec::new();
+        return ReadResult {
+            bookmarks: Vec::new(),
+            warnings: Vec::new(),
+        };
     };
 
     let Some(children) = dict.get("Children").and_then(|v| v.as_array()) else {
-        return Vec::new();
+        return ReadResult {
+            bookmarks: Vec::new(),
+            warnings: Vec::new(),
+        };
     };
 
     let mut bookmarks = Vec::new();
     for child in children {
         collect_safari_bookmarks(child, "", &mut bookmarks);
     }
-    bookmarks
+    ReadResult {
+        bookmarks,
+        warnings: Vec::new(),
+    }
 }
 
 fn collect_safari_bookmarks(
@@ -127,19 +150,21 @@ mod tests {
     #[test]
     fn test_parse_safari_bookmarks() {
         let path = fixture_path("safari_bookmarks.plist");
-        let bookmarks = parse_safari_bookmarks(&path);
+        let result = parse_safari_bookmarks(&path);
 
-        assert!(!bookmarks.is_empty());
-        assert!(bookmarks.iter().all(|b| b.browser == Browser::Safari));
+        assert!(result.warnings.is_empty());
+        assert!(!result.bookmarks.is_empty());
+        assert!(result.bookmarks.iter().all(|b| b.browser == Browser::Safari));
 
-        let apple = bookmarks.iter().find(|b| b.name == "Apple").unwrap();
+        let apple = result.bookmarks.iter().find(|b| b.name == "Apple").unwrap();
         assert_eq!(apple.url, "https://www.apple.com");
     }
 
     #[test]
     fn test_parse_nonexistent_safari() {
         let path = Path::new("/nonexistent/Bookmarks.plist");
-        let bookmarks = parse_safari_bookmarks(path);
-        assert!(bookmarks.is_empty());
+        let result = parse_safari_bookmarks(path);
+        assert!(result.bookmarks.is_empty());
+        assert!(result.warnings.is_empty());
     }
 }

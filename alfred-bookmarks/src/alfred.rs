@@ -15,11 +15,27 @@ pub struct AlfredItem {
     #[serde(rename = "match")]
     pub match_field: String,
     pub icon: AlfredIcon,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub valid: Option<bool>,
 }
 
 #[derive(Serialize)]
 pub struct AlfredIcon {
     pub path: String,
+}
+
+pub fn warning_item(message: &str) -> AlfredItem {
+    AlfredItem {
+        uid: format!("warning:{}", message),
+        title: "⚠ Warning".to_string(),
+        subtitle: message.to_string(),
+        arg: "grant|".to_string(),
+        match_field: String::new(),
+        icon: AlfredIcon {
+            path: "icon.png".to_string(),
+        },
+        valid: None,
+    }
 }
 
 pub fn to_alfred_output(bookmarks: &[Bookmark]) -> AlfredOutput {
@@ -47,6 +63,7 @@ pub fn to_alfred_output(bookmarks: &[Bookmark]) -> AlfredOutput {
                 icon: AlfredIcon {
                     path: bm.browser.icon_file().to_string(),
                 },
+                valid: None,
             }
         })
         .collect();
@@ -54,8 +71,10 @@ pub fn to_alfred_output(bookmarks: &[Bookmark]) -> AlfredOutput {
     AlfredOutput { items }
 }
 
-pub fn to_json(bookmarks: &[Bookmark]) -> String {
-    let output = to_alfred_output(bookmarks);
+pub fn to_json(bookmarks: &[Bookmark], warnings: &[String]) -> String {
+    let mut output = to_alfred_output(bookmarks);
+    let warning_items: Vec<_> = warnings.iter().map(|w| warning_item(w)).collect();
+    output.items.splice(0..0, warning_items);
     serde_json::to_string(&output).unwrap_or_else(|_| r#"{"items":[]}"#.to_string())
 }
 
@@ -74,7 +93,7 @@ mod tests {
             profile: Some("Default".to_string()),
         }];
 
-        let json = to_json(&bookmarks);
+        let json = to_json(&bookmarks, &[]);
         let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
 
         let items = parsed["items"].as_array().unwrap();
@@ -88,8 +107,18 @@ mod tests {
 
     #[test]
     fn test_empty_bookmarks() {
-        let json = to_json(&[]);
+        let json = to_json(&[], &[]);
         let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
         assert_eq!(parsed["items"].as_array().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn test_warning_item_in_output() {
+        let json = to_json(&[], &["Test warning".to_string()]);
+        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let items = parsed["items"].as_array().unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["arg"], "grant|");
+        assert_eq!(items[0]["subtitle"], "Test warning");
     }
 }
