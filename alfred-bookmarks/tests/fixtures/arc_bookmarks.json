@@ -1,0 +1,38 @@
+{
+   "checksum": "def456",
+   "roots": {
+      "bookmark_bar": {
+         "children": [
+            {
+               "name": "Arc Website",
+               "type": "url",
+               "url": "https://arc.net"
+            },
+            {
+               "children": [
+                  {
+                     "name": "YouTube",
+                     "type": "url",
+                     "url": "https://youtube.com"
+                  }
+               ],
+               "name": "Media",
+               "type": "folder"
+            }
+         ],
+         "name": "Bookmarks Bar",
+         "type": "folder"
+      },
+      "other": {
+         "children": [],
+         "name": "Other bookmarks",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [],
+         "name": "Mobile bookmarks",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}

@@ -1,0 +1,40 @@
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+
+# Alfred workflow build artifacts
+*.alfredworkflow
+build/
+
+# Local configuration files
+*.local
+*.local.*
+.env
+.env.*
+!.env.example
+local.*/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# Plan files
+tmp_plan/
+
+# Claude
+.claude/

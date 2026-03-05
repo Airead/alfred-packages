@@ -1,0 +1,54 @@
+{
+   "checksum": "abc123",
+   "roots": {
+      "bookmark_bar": {
+         "children": [
+            {
+               "name": "GitHub",
+               "type": "url",
+               "url": "https://github.com"
+            },
+            {
+               "children": [
+                  {
+                     "name": "Rust Book",
+                     "type": "url",
+                     "url": "https://doc.rust-lang.org/book/"
+                  },
+                  {
+                     "name": "Rust Playground",
+                     "type": "url",
+                     "url": "https://play.rust-lang.org"
+                  }
+               ],
+               "name": "Programming",
+               "type": "folder"
+            },
+            {
+               "name": "Special & Characters <test>",
+               "type": "url",
+               "url": "https://example.com/path?q=hello&world=1"
+            }
+         ],
+         "name": "Bookmarks Bar",
+         "type": "folder"
+      },
+      "other": {
+         "children": [
+            {
+               "name": "Stack Overflow",
+               "type": "url",
+               "url": "https://stackoverflow.com"
+            }
+         ],
+         "name": "Other bookmarks",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [],
+         "name": "Mobile bookmarks",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}
