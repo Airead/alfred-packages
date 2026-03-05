@@ -9,13 +9,21 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
 
     if args.len() < 2 {
-        eprintln!("Usage: alfred-bookmarks <search|open> [args]");
+        eprintln!("Usage: alfred-bookmarks <list|search|open> [args]");
         std::process::exit(1);
     }
 
     match args[1].as_str() {
-        "search" => {
+        "list" => {
             let bookmarks = collect_all_bookmarks();
+            println!("{}", alfred::to_json(&bookmarks));
+        }
+        "search" => {
+            let query = args[2..].join(" ");
+            let bookmarks: Vec<_> = collect_all_bookmarks()
+                .into_iter()
+                .filter(|bm| bm.matches(&query))
+                .collect();
             println!("{}", alfred::to_json(&bookmarks));
         }
         "open" => {

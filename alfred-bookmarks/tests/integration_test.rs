@@ -8,9 +8,9 @@ fn fixture_path(name: &str) -> PathBuf {
 }
 
 #[test]
-fn test_search_command_output_is_valid_json() {
+fn test_list_command_output_is_valid_json() {
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_alfred-bookmarks"))
-        .args(["search"])
+        .args(["list"])
         .output()
         .expect("Failed to execute");
 
@@ -48,6 +48,37 @@ fn test_no_args() {
         .expect("Failed to execute");
 
     assert!(!output.status.success());
+}
+
+#[test]
+fn test_search_command_output_is_valid_json() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_alfred-bookmarks"))
+        .args(["search", "zzz_nonexistent_query_zzz"])
+        .output()
+        .expect("Failed to execute");
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let parsed: serde_json::Value = serde_json::from_str(&stdout)
+        .expect("Output should be valid JSON");
+
+    let items = parsed["items"].as_array().unwrap();
+    assert!(items.is_empty(), "Nonsense query should return no results");
+}
+
+#[test]
+fn test_search_no_query_returns_all() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_alfred-bookmarks"))
+        .args(["search"])
+        .output()
+        .expect("Failed to execute");
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let parsed: serde_json::Value = serde_json::from_str(&stdout)
+        .expect("Output should be valid JSON");
+
+    assert!(parsed["items"].is_array());
 }
 
 // Test chromium parser directly with fixtures

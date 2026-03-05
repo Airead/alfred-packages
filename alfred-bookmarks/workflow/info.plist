@@ -58,7 +58,7 @@
 				<key>runningsubtext</key>
 				<string>Loading bookmarks...</string>
 				<key>script</key>
-				<string>./alfred-bookmarks search</string>
+				<string>./alfred-bookmarks list</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>

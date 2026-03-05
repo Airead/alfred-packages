@@ -54,6 +54,19 @@ impl Bookmark {
         }
     }
 
+    pub fn matches(&self, query: &str) -> bool {
+        let query = query.to_lowercase();
+        let haystack = format!(
+            "{} {} {}",
+            self.name,
+            self.url_domain(),
+            self.folder_path
+        )
+        .to_lowercase();
+
+        query.split_whitespace().all(|term| haystack.contains(term))
+    }
+
     pub fn url_domain(&self) -> &str {
         self.url
             .strip_prefix("https://")
@@ -97,6 +110,27 @@ mod tests {
         };
         let uid2 = bm_no_profile.uid();
         assert!(uid2.starts_with("chrome::"));
+    }
+
+    #[test]
+    fn test_matches() {
+        let bm = Bookmark {
+            name: "Rust Book".to_string(),
+            url: "https://doc.rust-lang.org/book/".to_string(),
+            folder_path: "Bookmark Bar > Programming".to_string(),
+            browser: Browser::Chrome,
+            profile: None,
+        };
+
+        assert!(bm.matches("rust"));
+        assert!(bm.matches("RUST"));
+        assert!(bm.matches("rust book"));
+        assert!(bm.matches("rust programming"));
+        assert!(bm.matches("rust-lang"));
+        assert!(!bm.matches("python"));
+        assert!(!bm.matches("rust python"));
+        // Empty query matches everything
+        assert!(bm.matches(""));
     }
 
     #[test]
