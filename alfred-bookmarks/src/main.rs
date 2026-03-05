@@ -14,6 +14,9 @@ fn main() {
     }
 
     match args[1].as_str() {
+        "version" | "--version" | "-v" => {
+            println!("{}", env!("CARGO_PKG_VERSION"));
+        }
         "list" => {
             let (bookmarks, warnings) = collect_all_bookmarks();
             println!("{}", alfred::to_json(&bookmarks, &warnings));
